@@ -53,20 +53,20 @@ set AWS_SESSION_TOKEN=REDACTED
  These only overrides the current session of the current command prompt and after closing it, it will go back to the actual logged in AWS account.
 
 16. Test out the role if it is working properly by checking if it can list ec2 instances and deny other actions such as creating s3 bucket.
-- The get-caller-identity showed assumed-role/ec2-readonly-role/project01-assume-role (See screenshot t2-get-caller-identity-ec2-readonly-role.png)
+- The get-caller-identity showed assumed-role/ec2-readonly-role/project01-assume-role (See screenshot [t2-get-caller-identity-ec2-readonly-role.png](screenshots/t2-get-caller-identity-ec2-readonly-role.png))
     Command used: aws sts get-caller-identity
-- List ec2 instance (See screenshot t2-describe-instances-allowed.png)
+- List ec2 instance (See screenshot [t2-describe-instances-allowed.png](screenshots/t2-describe-instances-allowed.png))
     Command used: aws ec2 describe-instances
-- Create s3 bucket (See screenshot t3-create-bucket-denied.png)
+- Create s3 bucket (See screenshot [t3-create-bucket-denied.png](screenshots/t3-create-bucket-denied.png))
     Command used: aws s3 mb s3://karl-p01-deny-test-1201 --region ap-southeast-2
     AccessDenied, "no identity-based policy allows," which means implicit deny
 
-17. Closed the window to go back to Builder ID. RoleLastUsed changed from {} to 2026-12-01T09:15:38Z (screenshot role-last-used-after-testing.png).
+17. Closed the window to go back to Builder ID. RoleLastUsed changed from {} to 2026-12-01T09:15:38Z (See screenshot [role-last-used-after-testing.png](screenshots/role-last-used-after-testing.png)).
 
 18. Checked the CloudTrail Event history.
-- I found the IAM events in us-east-1 (N. Virginia), while CreateBucket and my CLI AssumeRole were in ap-southeast-2 (Sydney). (See screenshots t5-iam-events-us-east-1.png, t5-assumerole-sydney.png, and t5-createbucket-accessdenied.png)
-- I proved that CreateBucket was really denied by inspecting the event and finding errorCode: AccessDenied. (See screenshot t5-createbucket-accessdenied.png)
-- I proved which identity made the CreateBucket by checking sessionContext > sessionIssuer.userName (ec2-readonly-role). (See screenshot t5-createbucket-session-issuer.png)
+- I found the IAM events in us-east-1 (N. Virginia), while CreateBucket and my CLI AssumeRole were in ap-southeast-2 (Sydney). (See screenshots [t5-iam-events-us-east-1.png](screenshots/t5-iam-events-us-east-1.png), [t5-assumerole-sydney.png](screenshots/t5-assumerole-sydney.png), and [t5-createbucket-accessdenied.png](screenshots/t5-createbucket-accessdenied.png))
+- I proved that CreateBucket was really denied by inspecting the event and finding errorCode: AccessDenied. (See screenshot [t5-createbucket-accessdenied.png](screenshots/t5-createbucket-accessdenied.png))
+- I proved which identity made the CreateBucket by checking sessionContext > sessionIssuer.userName (ec2-readonly-role). (See screenshot [t5-createbucket-session-issuer.png](screenshots/t5-createbucket-session-issuer.png))
 
 
 ## Mistakes and Lessons
