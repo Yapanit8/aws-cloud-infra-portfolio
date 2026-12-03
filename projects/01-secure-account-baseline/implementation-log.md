@@ -68,6 +68,30 @@ set AWS_SESSION_TOKEN=REDACTED
 - I proved that CreateBucket was really denied by inspecting the event and finding errorCode: AccessDenied. (See screenshot [t5-createbucket-accessdenied.png](screenshots/t5-createbucket-accessdenied.png))
 - I proved which identity made the CreateBucket by checking sessionContext > sessionIssuer.userName (ec2-readonly-role). (See screenshot [t5-createbucket-session-issuer.png](screenshots/t5-createbucket-session-issuer.png))
 
+19. Looked for where to set up MFA for my Builder ID sign-in.
+- Found it in AWS Settings (settings.aws.com) > Manage security and sign-in, which redirects to my Builder ID profile > Security.
+- MFA is configured on the Builder ID, not in IAM, because the Builder ID is a separate AWS profile outside my account, and IAM only controls identities inside the account.
+
+20. Chose which MFA methods to register. (See screenshot [fr1-mfa-device-types.png](screenshots/fr1-mfa-device-types.png))
+- The screen gave me three options. "Built-in authenticator" (my laptop) and "Security key or other device" (a USB key or my phone) both create a passkey (FIDO2). "Authenticator app" uses 6-digit codes (TOTP).
+- My first plan was an authenticator app as my main MFA and a passkey as backup. Then I learned AWS accepts any registered method at sign-in, so if my app code got phished, the passkey wouldn't stop the attacker. My account is only as strong as the weakest method I register.
+- Final choice, two passkeys plus a recovery email, no app. My laptop passkey is stored in Windows Hello (device only), and my phone passkey is stored in Google Password Manager (synced to my Google account). Two passkeys give me a backup without adding phishing risk, since a fake site fails against both. Keeping them in different places also means one problem can't take out both. The recovery email and my Google account both need their own strong MFA, since they're other ways in.
+- How a passkey works, my device creates a key pair. AWS keeps the public key, and the private key stays with me (on the laptop, or encrypted in Google Password Manager for the phone). At login, AWS sends a random challenge. My device checks that the site is really AWS, unlocks the key with my PIN or fingerprint, signs the challenge, and sends back only the signature. A fake site fails the check, which makes passkeys phishing-resistant.
+- Authenticator apps are still a good choice when passkeys aren't supported. They just weren't the best fit for me.
+
+21. Registered both passkeys and tested MFA sign-in (T-1).
+- Set up a recovery email first. That email account has its own MFA.
+- Phone passkey: chose "Security key or other device" and scanned the QR code. My Poco's built-in scanner only showed raw `FIDO:/` text, so I used Google Lens instead, which passed it to Android's passkey system. The passkey was saved to Google Password Manager.
+- Laptop passkey: chose "Built-in authenticator" in Chrome, but Chrome saved it to Google Password Manager too, not to my laptop. That meant both passkeys depended on my Google account. I deleted it from Builder ID and from Google Password Manager.
+- Registered the laptop again in Edge. Edge first asked me to sign in with a passkey, so I used my phone, which also proved my backup works. Then I registered with "This Windows device," which saved the passkey to Windows Hello.
+- Renamed the devices to `laptop` and `phone`. (See screenshot [t1-registered-devices.png](screenshots/t1-registered-devices.png))
+- T-1: signed in from an incognito window. Windows Security asked for my Windows Hello PIN, with "Passkey for signin.aws" shown, so the passkey only works on the real AWS site. (See screenshot [t1-mfa-prompt.png](screenshots/t1-mfa-prompt.png))
+
+22. Checked CloudTrail for my T-1 sign-in (N. Virginia, ConsoleLogin at 17:55:44 UTC+8).
+- My prediction was mfaAuthenticated: "true". The actual result was MFAUsed: "No" and mfaAuthenticated: "false", even though I signed in with my passkey. (See screenshot [t1-consolelogin-after-mfa.png](screenshots/t1-consolelogin-after-mfa.png))
+- Reason: MFA happens at my Builder ID, outside my account. Builder ID tells my account who I am (BuilderIdUserId), but not that I used MFA. My account only records MFA when it runs the check itself, like for an IAM user with an MFA device.
+- So CloudTrail can't prove FR-1. My evidence is the Windows Hello prompt and the registered devices list from entry 21.
+
 
 ## Mistakes and Lessons
 
@@ -80,3 +104,6 @@ set AWS_SESSION_TOKEN=REDACTED
 | 14 | Cleared the terminal with `cls` before copying the temporary credentials | AWS shows the secret key only once and doesn't store it for retrieval. I had to assume the role again. Set the environment variables right after getting the credentials. |
 | 18 | Thought the role's own session setting decided the expiration | AWS caps the session expiration to 1 hour for role chaining, even if the assumed role allows more than 1 hour. |
 | 18 | Looked for IAM events in the wrong Region | At first, I thought an API call belonged to the Region my CLI was set to (Sydney), so every event would be recorded there. Actually, CloudTrail records each event in the Region of the endpoint the call is sent to. The CLI Region setting only picks the endpoint. IAM only has a global endpoint, so its events were in us-east-1 (N. Virginia) even though my CLI was set to Sydney. STS has both a global endpoint and regional endpoints, so AssumeRole can show up in different Regions. My console sign-ins went through the global endpoint (us-east-1), while my CLI call went through the Sydney endpoint, so that AssumeRole was in ap-southeast-2. |
+| 21 | Scanned the passkey QR code with my phone's built-in scanner | The Poco scanner showed the `FIDO:/` link as plain text. The scanner has to pass the link to Android's passkey system. Google Lens worked. |
+| 21 | Assumed "Built-in authenticator" would save the passkey to my laptop | In Chrome, it saved to Google Password Manager, so both passkeys depended on my Google account. Check where a passkey is actually stored. Registering in Edge with "This Windows device" saved it to Windows Hello. |
+| 22 | Predicted CloudTrail would show mfaAuthenticated: "true" after a passkey sign-in | MFA happened at Builder ID, outside my account, and Builder ID doesn't pass MFA status to the account. Both MFAUsed and mfaAuthenticated stayed "No"/"false". This also means policies using aws:MultiFactorAuthPresent won't work for Builder ID sessions. |
