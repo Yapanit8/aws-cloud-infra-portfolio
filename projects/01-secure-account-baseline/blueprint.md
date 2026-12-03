@@ -5,9 +5,9 @@
 | Field | Value |
 |---|---|
 | Project number and name (Required) | Project 01 - Secure Account Baseline |
-| Status (Required) | Planning |
-| Blueprint version (Required) | v0.1 |
-| Start date / Target completion (Required) | 2026-11-24 / 2026-11-30 |
+| Status (Required) | Complete |
+| Blueprint version (Required) | v1.0 |
+| Start date / Target completion (Required) | 2026-11-24 / 2026-11-30 (actual 2026-12-03) |
 | AWS Region (Required) | ap-southeast-2 (assigned by AWS) |
 | Builds on (Optional) | None |
 | Related CCP exam domains (Optional) | Security and Compliance; Billing, Pricing, and Support |
@@ -137,10 +137,10 @@ N/A for network traffic: this project creates no VPC, instances, or open ports.
 ## 9. Security Requirements
 
 ### 9.1 Identity and Access (IAM)
-- [ ] MFA enabled on the owner identity (Builder ID). If Builder ID signs in through Google or GitHub, that login has MFA too. (No root user on this account.)
-- [ ] Created: one IAM role and one customer managed policy for the limited identity.
-- [ ] Temporary credentials through role assumption, no stored access keys.
-- [ ] Least privilege: the policy allows only `ec2:DescribeInstances`. Resource is `*` because Describe actions don't support resource-level permissions. The role's trust policy allows only my own account to assume it.
+- [x] MFA enabled on the owner identity (Builder ID). If Builder ID signs in through Google or GitHub, that login has MFA too. (No root user on this account.)
+- [x] Created: one IAM role and one customer managed policy for the limited identity.
+- [x] Temporary credentials through role assumption, no stored access keys.
+- [x] Least privilege: the policy allows only `ec2:DescribeInstances`. Resource is `*` because Describe actions don't support resource-level permissions. The role's trust policy allows only my own account to assume it.
 
 ### 9.2 Network Security
 N/A: no network resources in this project.
@@ -149,12 +149,12 @@ N/A: no network resources in this project.
 N/A: no data is stored.
 
 ### 9.4 Secrets Management
-- [ ] No access keys created. Account ID, ARNs, and email are redacted in every screenshot and in GitHub.
-- [ ] `.gitignore` covers credential files and `.env`.
+- [x] No access keys created. Account ID, ARNs, and email are redacted in every screenshot and in GitHub.
+- [x] `.gitignore` covers credential files and `.env`.
 
 ### 9.5 Logging and Monitoring
-- [ ] CloudTrail Event history reviewed: Yes (default, 90 days)
-- [ ] Alerts: AWS Budgets email alert
+- [x] CloudTrail Event history reviewed: Yes (default, 90 days)
+- [x] Alerts: AWS Budgets email alert
 
 ### 9.6 Known Security Gaps
 - Owner identity is also used daily. Production fix: a separate admin identity with MFA for daily work, owner kept for break-glass only.
@@ -180,13 +180,13 @@ All services in this project are free (IAM, CloudShell, Budgets without actions,
 ### 10.3 Cleanup Plan
 | Order | Resource to delete | Verified deleted (date) |
 |---|---|---|
-| 1 | Any resource accidentally created during testing | [ ] |
-| 2 | Limited IAM role (detach the policy first) | [ ] |
-| 3 | Customer managed policy | [ ] |
+| 1 | Any resource accidentally created during testing | None created (T-3 was denied) |
+| 2 | Limited IAM role (detach the policy first) | 2026-12-03 |
+| 3 | Customer managed policy | 2026-12-03 |
 
 **Kept on purpose:** Builder ID MFA and the budget. They are the account baseline that later projects rely on.
 
-- [ ] Final credit balance recorded: [$ amount]
+- [x] Final credit balance recorded: $140.00 remaining, $0.00 used (started at $120.00; earned $20 for setting up a budget)
 
 ---
 
@@ -206,11 +206,11 @@ Not needed before the build (no network in this project; Section 8 covers the fl
 
 | # | Milestone | Deliverable / evidence | Done when | Status |
 |---|---|---|---|---|
-| M1 | MFA on Builder ID | Screenshot of MFA device registered | Sign-in asks for MFA | Not started |
-| M2 | Limited IAM role and policy | Policy JSON (redacted) | Role can be assumed from CloudShell | Not started |
-| M3 | Allow and deny tests | CLI output | T-2 and T-3 pass | Not started |
-| M4 | Budget with email alert | Screenshot of budget details | Budget shows thresholds, email, credits excluded | Not started |
-| M5 | Activity review | Screenshot of Event history | Events from M2 and M3 are visible | Not started |
+| M1 | MFA on Builder ID | Screenshot of MFA device registered | Sign-in asks for MFA | Done |
+| M2 | Limited IAM role and policy | Policy JSON (redacted) | Role can be assumed from CloudShell | Done |
+| M3 | Allow and deny tests | CLI output | T-2 and T-3 pass | Done |
+| M4 | Budget with email alert | Screenshot of budget details | Budget shows thresholds, email, credits excluded | Done |
+| M5 | Activity review | Screenshot of Event history | Events from M2 and M3 are visible | Done |
 
 ---
 
@@ -218,19 +218,19 @@ Not needed before the build (no network in this project; Section 8 covers the fl
 
 | Test ID | Requirement | What is tested | Method | Expected result | Actual result | Pass / Fail |
 |---|---|---|---|---|---|---|
-| T-1 | FR-1 | MFA on owner sign-in | Sign out, sign back in with Builder ID | MFA code is required | | [ ] |
-| T-2 | FR-2 | Allowed action | As the role, run `aws ec2 describe-instances` | Succeeds (empty list is fine) | | [ ] |
-| T-3 | FR-3 | Denied action (negative test) | As the role, try `aws s3api create-bucket` | AccessDenied, no bucket created | | [ ] |
-| T-4 | FR-4 | Budget alert setup | Open budget details | $5 budget, 80% actual and 100% forecasted alerts, my email, credits excluded | | [ ] |
-| T-5 | FR-5 | Activity recorded | Filter Event history for CreateRole, AssumeRole, CreateBucket | Each shows who, what, when; CreateBucket shows AccessDenied | | [ ] |
-| T-6 | NFR-2 | No long-term keys | Check the IAM console for access keys | None exist | | [ ] |
+| T-1 | FR-1 | MFA on owner sign-in | Sign out, sign back in with Builder ID | MFA code is required | Windows Hello asked for my passkey PIN ("Passkey for signin.aws") in an incognito sign-in | Pass |
+| T-2 | FR-2 | Allowed action | As the role, run `aws ec2 describe-instances` | Succeeds (empty list is fine) | Succeeded, returned an empty list | Pass |
+| T-3 | FR-3 | Denied action (negative test) | As the role, try `aws s3api create-bucket` | AccessDenied, no bucket created | `aws s3 mb` returned AccessDenied (implicit deny), no bucket created | Pass |
+| T-4 | FR-4 | Budget alert setup | Open budget details | $5 budget, 80% actual and 100% forecasted alerts, my email, credits excluded | All settings match; email verified. Real alert didn't fire (cost before credits ~$0) | Pass |
+| T-5 | FR-5 | Activity recorded | Filter Event history for CreateRole, AssumeRole, CreateBucket | Each shows who, what, when; CreateBucket shows AccessDenied | All found. IAM events in us-east-1, CreateBucket in ap-southeast-2 with AccessDenied | Pass |
+| T-6 | NFR-2 | No long-term keys | Check the IAM console for access keys | None exist | `aws iam list-users` returned no users, so no long-term keys can exist | Pass |
 
 **Acceptance criteria**
-- [ ] T-1 to T-6 pass
-- [ ] Security gaps in 9.6 are documented
-- [ ] Credit usage stays under $1
-- [ ] Cleanup done and verified
-- [ ] Design Change Log is up to date
+- [x] T-1 to T-6 pass
+- [x] Security gaps in 9.6 are documented
+- [x] Credit usage stays under $1
+- [x] Cleanup done and verified
+- [x] Design Change Log is up to date
 - [ ] I can explain every decision without notes
 
 ---
@@ -256,9 +256,14 @@ Skipped for Project 01 (lite approach).
 | Date | Section affected | Planned | Actual | Reason for change | Impact | Diagram updated? |
 |---|---|---|---|---|---|---|
 | 2026-11-27 | Document Info, 1-3, 6 | Classic setup with root user and IAM admin user | Builder ID account, no root user | Waited on Support about keeping credits if I activated the classic setup. No reply, and the docs showed activation wouldn't give root on this account anyway. Stayed on Builder ID. | Scope changed to fit what Builder ID supports | No |
+| 2026-11-30 | 7, 8, 6 | CloudShell for CLI tests | AWS CLI v2 on my laptop | CloudShell was blocked ("account verification in progress") | Used `aws login` with Builder ID; no access keys stored | No |
+| 2026-11-30 | 9.1 | Trust policy allows my own account | Trust policy allows only the `AccountFullAccessRole` role ARN | Least privilege. Trusting the whole account lets any identity with sts:AssumeRole use the role | Narrower trust | No |
+| 2026-12-01 | 13 (T-3) | `aws s3api create-bucket` | `aws s3 mb` | Simpler command; both call CreateBucket, so the test is the same | None | No |
+| 2026-12-03 | 9.1, 13 (T-1) | Authenticator app + passkey backup; T-1 expects an MFA code | Two passkeys (Windows Hello + Google Password Manager) + recovery email, no app | An account is only as strong as its weakest registered method. An app code can be phished; passkeys can't | T-1 asks for a passkey, not a code | No |
+| 2026-12-03 | 13 (T-1) | Prove MFA with CloudTrail `mfaAuthenticated: "true"` | Builder ID screenshots (Windows Hello prompt, registered devices) | Builder ID MFA happens outside the account, so CloudTrail doesn't record it | CloudTrail can't prove FR-1 | No |
+| 2026-12-03 | 4 (FR-4) | "credit usage" | "cost before credits" | "Credit usage" was unclear. The budget tracks cost before credits, with the credit line excluded | Wording only | No |
 
 ## Appendix B: Architecture Review Record
 
 | Review round | Date | Blueprint version | Critical issues | Recommended improvements | Outcome |
 |---|---|---|---|---|---|
-| 1 | | v0.2 | | | |

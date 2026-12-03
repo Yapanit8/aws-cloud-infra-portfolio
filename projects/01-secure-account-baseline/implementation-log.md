@@ -98,6 +98,17 @@ set AWS_SESSION_TOKEN=REDACTED
 
 25. I excluded credits (Charge type: Credit). Credits show up as a negative line on the bill, so with credits included the total stays at $0 and the alert never fires. Excluding them makes Budgets track cost before credits. (See screenshot [t4-budget-details.png](screenshots/t4-budget-details.png)) My email had to be verified before it could receive alerts. This budget is free since it has no actions. Each alert emails once per budget period (monthly), not every day while over the threshold. Known limitation: my cost before credits is close to $0, so the forecast is also about $0 and the forecasted alert won't fire unless something starts costing money.
 
+26. For T-6 (no long-term keys), I ran "aws iam list-users" to check if there are any IAM users, and it returned empty. (See screenshot [t6-list-users-empty.png](screenshots/t6-list-users-empty.png)) I checked IAM users because the only identities that can have long-term keys are IAM users and the root user, and my Builder ID is not a root user. It is a separate AWS profile that lives outside my AWS account, and it only assumes the role AccountFullAccessRole to get access inside my account. Therefore, having zero IAM users and no root user means no long-term keys. I also learned that access keys starting with AKIA are long-term keys, while ASIA keys are temporary.
+
+27. Cleanup. I deleted the ec2-readonly-role and ec2-readonly-policy. I kept my Builder ID MFA and the budget on purpose.
+- I checked the role ARN first with "aws iam get-role --role-name ec2-readonly-role" (arn:aws:iam::<ACCOUNT_ID>:role/ec2-readonly-role).
+- I got the policy ARN by checking which policies are attached to the role with "aws iam list-attached-role-policies --role-name ec2-readonly-role" (arn:aws:iam::<ACCOUNT_ID>:policy/ec2-readonly-policy).
+- My first try, "aws iam delete-role", failed with DeleteConflict because the policy was still attached. I had to detach first. (See screenshot [cleanup-delete-role-conflict.png](screenshots/cleanup-delete-role-conflict.png))
+- Detached the policy with "aws iam detach-role-policy --role-name ec2-readonly-role --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ec2-readonly-policy". I ran list-attached-role-policies again and it returned empty.
+- Checked the policy versions with "aws iam list-policy-versions --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ec2-readonly-policy". It only had one version, so I could safely delete it.
+- Deleted the role with "aws iam delete-role --role-name ec2-readonly-role". I ran get-role again and it returned NoSuchEntity, so it was deleted. (See screenshot [cleanup-role-deleted.png](screenshots/cleanup-role-deleted.png))
+- Deleted the policy with "aws iam delete-policy --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ec2-readonly-policy". I searched for it with "aws iam list-policies --query "Policies[?PolicyName=='ec2-readonly-policy']"" and it returned empty. (See screenshot [cleanup-policy-deleted.png](screenshots/cleanup-policy-deleted.png))
+
 ## Mistakes and Lessons
 
 | Step | Mistake | Lesson |
@@ -113,14 +124,3 @@ set AWS_SESSION_TOKEN=REDACTED
 | 21 | Assumed "Built-in authenticator" would save the passkey to my laptop | In Chrome, it saved to Google Password Manager, so both passkeys depended on my Google account. Check where a passkey is actually stored. Registering in Edge with "This Windows device" saved it to Windows Hello. |
 | 22 | Predicted CloudTrail would show mfaAuthenticated: "true" after a passkey sign-in | MFA happened at Builder ID, outside my account, and Builder ID doesn't pass MFA status to the account. Both MFAUsed and mfaAuthenticated stayed "No"/"false". This also means policies using aws:MultiFactorAuthPresent won't work for Builder ID sessions. |
 | 25 | Thought including credits was the correct budget setting | Credits are a negative line on the bill. With credits included, usage minus credits = $0, so the alert would never fire. Excluding credits makes Budgets track cost before credits. |
-
-## Design Change Log
-
-| Item | Planned (blueprint) | Actual (build) | Why |
-|---|---|---|---|
-| CLI environment | AWS CloudShell | AWS CLI v2 on my laptop | CloudShell was blocked ("account verification in progress") |
-| T-3 command | `aws s3api create-bucket` | `aws s3 mb` | Simpler command; both call CreateBucket, so the test is the same |
-| Trust policy principal | My own account | `AccountFullAccessRole` role ARN only | Least privilege. Trusting the whole account lets any identity with sts:AssumeRole use the role |
-| FR-1 MFA devices | Authenticator app + passkey backup | Two passkeys (Windows Hello + Google Password Manager) + recovery email, no app | An account is only as strong as its weakest registered method. An app code can be phished; passkeys can't |
-| T-1 evidence | CloudTrail `mfaAuthenticated: "true"` | Builder ID screenshots (Windows Hello prompt, registered devices) | Builder ID MFA happens outside the account, so CloudTrail doesn't record it |
-| FR-4 wording | Email when "credit usage" reaches 80% of $5 or forecasted "credit usage" goes over $5 | Email when "cost before credits" reaches 80% of $5 or forecasted "cost before credits" goes over $5 | "Credit usage" was unclear. The budget tracks cost before credits, with the credit line excluded |
