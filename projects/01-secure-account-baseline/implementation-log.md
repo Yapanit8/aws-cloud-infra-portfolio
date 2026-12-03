@@ -92,6 +92,11 @@ set AWS_SESSION_TOKEN=REDACTED
 - Reason: MFA happens at my Builder ID, outside my account. Builder ID tells my account who I am (BuilderIdUserId), but not that I used MFA. My account only records MFA when it runs the check itself, like for an IAM user with an MFA device.
 - So CloudTrail can't prove FR-1. My evidence is the Windows Hello prompt and the registered devices list from entry 21.
 
+23. In creating the budget, I selected Customize and was prompted with Cost budget and Usage budget. I chose Cost budget because I want to track the overall dollar cost of my services. A Usage budget tracks quantity instead, like EC2 hours or GB stored.
+
+24. The created budget has two alerts. The first emails me when the cost before credits goes over 80% ($4) of the $5 budget. The second emails me when the forecasted cost before credits will go over 100% ($5). The forecast covers the current budget period (this month). Both alerts send an email to me. (See screenshot [t4-budget-alerts.png](screenshots/t4-budget-alerts.png))
+
+25. I excluded credits (Charge type: Credit). Credits show up as a negative line on the bill, so with credits included the total stays at $0 and the alert never fires. Excluding them makes Budgets track cost before credits. (See screenshot [t4-budget-details.png](screenshots/t4-budget-details.png)) My email had to be verified before it could receive alerts. This budget is free since it has no actions. Each alert emails once per budget period (monthly), not every day while over the threshold. Known limitation: my cost before credits is close to $0, so the forecast is also about $0 and the forecasted alert won't fire unless something starts costing money.
 
 ## Mistakes and Lessons
 
@@ -107,3 +112,15 @@ set AWS_SESSION_TOKEN=REDACTED
 | 21 | Scanned the passkey QR code with my phone's built-in scanner | The Poco scanner showed the `FIDO:/` link as plain text. The scanner has to pass the link to Android's passkey system. Google Lens worked. |
 | 21 | Assumed "Built-in authenticator" would save the passkey to my laptop | In Chrome, it saved to Google Password Manager, so both passkeys depended on my Google account. Check where a passkey is actually stored. Registering in Edge with "This Windows device" saved it to Windows Hello. |
 | 22 | Predicted CloudTrail would show mfaAuthenticated: "true" after a passkey sign-in | MFA happened at Builder ID, outside my account, and Builder ID doesn't pass MFA status to the account. Both MFAUsed and mfaAuthenticated stayed "No"/"false". This also means policies using aws:MultiFactorAuthPresent won't work for Builder ID sessions. |
+| 25 | Thought including credits was the correct budget setting | Credits are a negative line on the bill. With credits included, usage minus credits = $0, so the alert would never fire. Excluding credits makes Budgets track cost before credits. |
+
+## Design Change Log
+
+| Item | Planned (blueprint) | Actual (build) | Why |
+|---|---|---|---|
+| CLI environment | AWS CloudShell | AWS CLI v2 on my laptop | CloudShell was blocked ("account verification in progress") |
+| T-3 command | `aws s3api create-bucket` | `aws s3 mb` | Simpler command; both call CreateBucket, so the test is the same |
+| Trust policy principal | My own account | `AccountFullAccessRole` role ARN only | Least privilege. Trusting the whole account lets any identity with sts:AssumeRole use the role |
+| FR-1 MFA devices | Authenticator app + passkey backup | Two passkeys (Windows Hello + Google Password Manager) + recovery email, no app | An account is only as strong as its weakest registered method. An app code can be phished; passkeys can't |
+| T-1 evidence | CloudTrail `mfaAuthenticated: "true"` | Builder ID screenshots (Windows Hello prompt, registered devices) | Builder ID MFA happens outside the account, so CloudTrail doesn't record it |
+| FR-4 wording | Email when "credit usage" reaches 80% of $5 or forecasted "credit usage" goes over $5 | Email when "cost before credits" reaches 80% of $5 or forecasted "cost before credits" goes over $5 | "Credit usage" was unclear. The budget tracks cost before credits, with the credit line excluded |

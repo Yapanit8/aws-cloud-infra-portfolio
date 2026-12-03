@@ -67,7 +67,7 @@ This affects almost all AWS users, whether a big company, a small team, or a dev
 | FR-1 | The system must require MFA when signing in with the owner identity (Builder ID). | Must |
 | FR-2 | The system must allow the limited IAM identity to list EC2 instances (read-only). | Must |
 | FR-3 | The system must deny the limited IAM identity any action outside its task, such as creating an S3 bucket. | Must |
-| FR-4 | The system must email the owner when credit usage reaches 80% of a $5 monthly budget, or when forecasted credit usage goes over $5. | Must |
+| FR-4 | The system must email the owner when the cost before credits reaches 80% of a $5 monthly budget, or when the forecasted cost before credits goes over $5. | Must |
 | FR-5 | The system must record management events (who, what, when) and keep them reviewable for at least 90 days. | Must |
  
 ---
