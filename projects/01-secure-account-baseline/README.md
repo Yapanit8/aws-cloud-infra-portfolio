@@ -37,10 +37,9 @@ Builder ID sign-in (passkey MFA)
 | T-5 CloudTrail shows the denied call and which role made it | Pass |
 | T-6 No long-term access keys (`aws iam list-users` is empty) | Pass |
 
-![CreateBucket denied in CloudTrail](screenshots/t5-createbucket-accessdenied.png)
-
 ## What I Learned
 
+- **I took the wrong sign-up path without realizing it.** I expected the re/Start setup: a root user, then an IAM user for daily work. But AWS changed its sign-up page. The default option (email, Google, GitHub, Apple or Amazon) creates an account owned by an AWS Builder ID, with no root user. The classic setup is behind "Continue with advanced features," which I didn't pick. I stayed on Builder ID and built this project around it. Lesson: read the sign-up page carefully, because even the first step changes. (See [aws-signup-options.png](screenshots/aws-signup-options.png))
 - My Builder ID is not a user in my account. It's an assumed role, and its MFA is set up on Builder ID, not in IAM.
 - `assume-role` only returns credentials. Setting them as environment variables is what switches the CLI to the role.
 - CloudTrail records an event in the Region of the endpoint called. IAM is global, so its events were in `us-east-1`, not Sydney.
@@ -71,6 +70,4 @@ The full list is in the [implementation log](implementation-log.md#mistakes-and-
 ## What I'd Do Next
 
 - Send a CloudTrail trail to a locked-down S3 bucket for longer retention.
-- Use a CLI profile with `role_arn` instead of copying credentials into environment variables.
-- Use a separate admin identity for daily work and keep the owner sign-in for break-glass.
-- Add a hardware security key as a device-bound MFA backup.
+- Use a separate, less privileged role for daily CLI work through a CLI profile with `role_arn`, instead of using `AccountFullAccessRole` and copying credentials into environment variables.
