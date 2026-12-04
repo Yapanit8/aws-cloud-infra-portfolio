@@ -1,9 +1,9 @@
 1. I tried using CloudShell, but AWS blocked me from creating the environment. I deleted it and tried again, but got the same result. The error said my account verification was still in progress, which can take up to two days for new accounts, but my account was created months ago. So I switched to the AWS CLI on my laptop instead.
-2. Installed aws cli to my laptop by following the official AWS documentation
-3. After installing, I first run the aws login and it asked me about aws region then I just simply put my region (ap-southeast-2) based from the region info in my aws builder.
-4. After selecting it, it pop ups new window where I can directly login. It leads me to logging in using the classic account (IAM user and root account) but I can still choose the builderID path which I chose. After filling in my credentials, I have successfully connected my AWS account to my local aws cli.
-5. Then I run aws sts get-caller-identity just to check which identity the CLI is using.
-6. Upon checking, I learned that the builderID I logged in my aws cli is only assuming the role AccountFullAccessRole which was created by AWS.
+2. Installed the AWS CLI on my laptop by following the official AWS documentation.
+3. After installing, I ran `aws login`. It asked for my AWS Region, so I entered my Region (ap-southeast-2) based on the Region info in my Builder ID account.
+4. After that, a new window popped up where I could sign in directly. It showed the classic sign-in (IAM user and root user), but I could still choose the Builder ID path, which I did. After entering my credentials, I successfully connected my AWS account to my local AWS CLI.
+5. Then I ran `aws sts get-caller-identity` to check which identity the CLI was using.
+6. From the output, I learned that my Builder ID in the AWS CLI is only assuming the role `AccountFullAccessRole`, which was created by AWS.
 7. I decided to use AccountFullAccessRole in the trust policy of the new role instead of the whole account, to follow the least privilege principle. By trusting only AccountFullAccessRole, only that role (which is me when I sign in with Builder ID) can assume the new role. If I trusted the whole account, any IAM user or role in the account could assume it, as long as its own permissions allow sts:AssumeRole. The trade-off is that I need to edit the trust policy whenever another identity needs access.
 8. I ran aws iam get-role --role-name AccountFullAccessRole and checked its trust policy (AssumeRolePolicyDocument). The only principal it trusts is the AWS service account-access.amazonaws.com, which is the service that signs me in through Builder ID. This means no IAM user or role in my account can assume AccountFullAccessRole directly. The only way in is Builder ID sign-in > AccountFullAccessRole > the new role I'm creating.
 9. Created trust policy json with the principal AccountFullAccessRole role.
@@ -21,8 +21,12 @@
   ]
 }
 ```
-10.  Create an IAM role using the trust policy json.
+10. Created an IAM role using the trust policy JSON.
+
+Command used:
+```bat
 aws iam create-role --role-name ec2-readonly-role --assume-role-policy-document file://trust-policy.json --description "Read-only EC2 access for Project 01"
+```
 
 11. In creating the permission policy json for the ec2-readonly-role, I used this:
 ```json
@@ -40,11 +44,19 @@ aws iam create-role --role-name ec2-readonly-role --assume-role-policy-document 
 
 The reason it is using `"Resource": "*"` is because actions that list or describe only accepts `"*"` and actions that do one specific thing (stop, start, delete, put) usually support a specific ARN in Resource.
 
-12. Create a managed policy using this command:
-aws iam create-policy --policy-name ec2-readonly-policy --policy-document file://permissions-policy.json
+12. Created a managed policy.
 
-13. Attached the policy to the ec2-readonly-role
+Command used:
+```bat
+aws iam create-policy --policy-name ec2-readonly-policy --policy-document file://permissions-policy.json
+```
+
+13. Attached the policy to `ec2-readonly-role`.
+
+Command used:
+```bat
 aws iam attach-role-policy --policy-arn arn:aws:iam::<ACCOUNT_ID>:policy/ec2-readonly-policy --role-name ec2-readonly-role
+```
 
 The flow summarization for creating the role and attaching policy is this:
  - Write trust-policy.json  (WHO)
@@ -54,25 +66,48 @@ The flow summarization for creating the role and attaching policy is this:
  - attach-role-policy  → connects that policy to the role
 
 14. Assumed ec2-readonly-role with `aws sts assume-role`, which returned temporary credentials for the role session.
+
+Command used:
+```bat
 aws sts assume-role ^
 --role-arn "arn:aws:iam::<ACCOUNT_ID>:role/ec2-readonly-role" ^
 --role-session-name "project01-assume-role"
+```
 
 15. Set those credentials as environment variables so the CLI would make requests as ec2-readonly-role.
+
+Commands used:
+```bat
 set AWS_ACCESS_KEY_ID=REDACTED
 set AWS_SECRET_ACCESS_KEY=REDACTED
 set AWS_SESSION_TOKEN=REDACTED
+```
 
  These only override the current session of the current command prompt and after closing it, it will go back to the actual logged in AWS account.
 
 16. Test out the role if it is working properly by checking if it can list ec2 instances and deny other actions such as creating s3 bucket.
 - The get-caller-identity showed assumed-role/ec2-readonly-role/project01-assume-role (See screenshot [t2-get-caller-identity-ec2-readonly-role.png](screenshots/t2-get-caller-identity-ec2-readonly-role.png))
-    Command used: aws sts get-caller-identity
+
+  Command used:
+  ```bat
+  aws sts get-caller-identity
+  ```
+
 - List ec2 instance (See screenshot [t2-describe-instances-allowed.png](screenshots/t2-describe-instances-allowed.png))
-    Command used: aws ec2 describe-instances
+
+  Command used:
+  ```bat
+  aws ec2 describe-instances
+  ```
+
 - Create s3 bucket (See screenshot [t3-create-bucket-denied.png](screenshots/t3-create-bucket-denied.png))
-    Command used: aws s3 mb s3://karl-p01-deny-test-1201 --region ap-southeast-2
-    AccessDenied, "no identity-based policy allows," which means implicit deny
+
+  Command used:
+  ```bat
+  aws s3 mb s3://karl-p01-deny-test-1201 --region ap-southeast-2
+  ```
+
+  Result: AccessDenied, "no identity-based policy allows," which means implicit deny.
 
 17. Closed the window to go back to Builder ID. RoleLastUsed changed from {} to 2026-12-01T09:15:38Z (See screenshot [role-last-used-after-testing.png](screenshots/role-last-used-after-testing.png)).
 
