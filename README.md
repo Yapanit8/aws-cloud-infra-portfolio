@@ -1,12 +1,12 @@
 # AWS Cloud Infrastructure Portfolio
 
-Hands-on AWS projects I'm building to learn cloud infrastructure, one project at a time, with documentation of what worked, what didn't, and what I'd do differently.
+Hands-on AWS projects where I apply and build on what I learned in [AWS re/Start](https://www.credly.com/badges/4d44a6aa-4365-4302-a7b0-260e2fd8efc4), going deeper into cloud infrastructure one project at a time, with documentation of what worked, what didn't, and what I'd do differently.
 
 ## About
 
-I'm Karl, an AWS re/Start graduate (Batch 30) and full-stack web developer moving into cloud engineering. I'm working toward a Cloud Engineer role and preparing for the AWS Certified Cloud Practitioner exam on December 11, 2026.
+I'm Karl, a full-stack web developer working toward a cloud infrastructure role, such as Cloud Engineer. I'm also preparing for the AWS Certified Cloud Practitioner exam on December 11, 2026.
 
-This repo is where I build, break, fix, and document AWS projects that go from beginner to intermediate. Each project builds on the one before it.
+The projects go from beginner to intermediate, and each one builds on the one before it.
 
 ## Projects
 
@@ -39,7 +39,7 @@ Where the build ended up different from the plan, the blueprint's Design Change 
 
 ## Certifications
 
-- AWS re/Start Graduate ([Credly badge](https://www.credly.com/badges/4d44a6aa-4365-4302-a7b0-260e2fd8efc4))
+- AWS re/Start Graduate, Batch 30 ([Credly badge](https://www.credly.com/badges/4d44a6aa-4365-4302-a7b0-260e2fd8efc4))
 - AWS Certified Cloud Practitioner (exam scheduled December 2026)
 
 ## Contact
