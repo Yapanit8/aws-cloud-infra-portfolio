@@ -244,7 +244,7 @@ See [What I'd Do Next](README.md#what-id-do-next) in the README.
 
 | Date | Section affected | Planned | Actual | Reason for change | Impact | Diagram updated? |
 |---|---|---|---|---|---|---|
-| 2026-11-27 | Document Info, 1-3, 6 | Classic setup with root user and IAM admin user | Builder ID account, no root user | Waited on Support about keeping credits if I activated the classic setup. No reply, and the docs showed activation wouldn't give root on this account anyway. Stayed on Builder ID. | Scope changed to fit what Builder ID supports | No |
+| 2026-11-27 | Document Info, 1-3, 6 | Classic setup with root user and IAM admin user | Builder ID account, no root user | Waited on Support about keeping credits if I activated the classic setup. No reply, so my Free plan credits were at risk. The docs also showed activation wouldn't give root on this account anyway (it only gives a root user to the management account and to new member accounts), can't be undone, and removes the spend limit. Stayed on Builder ID. | Scope changed to fit what Builder ID supports | No |
 | 2026-11-30 | 7, 8, 6 | CloudShell for CLI tests | AWS CLI v2 on my laptop | CloudShell was blocked ("account verification in progress") | Used `aws login` with Builder ID; no access keys stored | No |
 | 2026-11-30 | 9.1 | Trust policy allows my own account | Trust policy allows only the `AccountFullAccessRole` role ARN | Least privilege. Trusting the whole account lets any identity with sts:AssumeRole use the role | Narrower trust | No |
 | 2026-12-01 | 13 (T-3) | `aws s3api create-bucket` | `aws s3 mb` | Simpler command; both call CreateBucket, so the test is the same | None | No |
