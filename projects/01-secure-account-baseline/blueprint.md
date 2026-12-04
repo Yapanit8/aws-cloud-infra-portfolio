@@ -188,13 +188,7 @@ All services in this project are free (IAM, CloudShell, Budgets without actions,
 
 ## 11. Proposed Architecture Diagram
 
-Not needed before the build (no network in this project; Section 8 covers the flow). A simple flow diagram will be drawn after the build for the README.
-
-| Field | Value |
-|---|---|
-| Diagram tool | [fill in after build] |
-| Diagram version | [fill in after build] |
-| Source file | [fill in after build] |
+No separate diagram file. This project has no network, so the access flow is shown in Section 8 and in the [README](README.md#what-i-built).
 
 ---
 
@@ -242,7 +236,7 @@ Not needed before the build (no network in this project; Section 8 covers the fl
 ---
 
 ## 15. Future Improvements
-Skipped for Project 01 (lite approach).
+See [What I'd Do Next](README.md#what-id-do-next) in the README.
 
 ---
 
@@ -258,8 +252,3 @@ Skipped for Project 01 (lite approach).
 | 2026-12-03 | 13 (T-1) | Prove MFA with CloudTrail `mfaAuthenticated: "true"` | Builder ID screenshots (Windows Hello prompt, registered devices) | Builder ID MFA happens outside the account, so CloudTrail doesn't record it | CloudTrail can't prove FR-1 | No |
 | 2026-12-03 | 3, 4 (FR-4), 7 | "credit usage" | "cost before credits" | "Credit usage" was unclear. The budget tracks cost before credits, with the credit line excluded | Wording only | No |
 | 2026-12-03 | 5 (NFR-2), 13 (T-6) | Check the IAM console for access keys | `aws iam list-users` in the CLI | Long-term keys only exist on IAM users and the root user. No IAM users and no root user means no long-term keys | None | No |
-
-## Appendix B: Architecture Review Record
-
-| Review round | Date | Blueprint version | Critical issues | Recommended improvements | Outcome |
-|---|---|---|---|---|---|

@@ -7,7 +7,8 @@
 7. I decided to use AccountFullAccessRole in the trust policy of the new role instead of the whole account, to follow the least privilege principle. By trusting only AccountFullAccessRole, only that role (which is me when I sign in with Builder ID) can assume the new role. If I trusted the whole account, any IAM user or role in the account could assume it, as long as its own permissions allow sts:AssumeRole. The trade-off is that I need to edit the trust policy whenever another identity needs access.
 8. I ran aws iam get-role --role-name AccountFullAccessRole and checked its trust policy (AssumeRolePolicyDocument). The only principal it trusts is the AWS service account-access.amazonaws.com, which is the service that signs me in through Builder ID. This means no IAM user or role in my account can assume AccountFullAccessRole directly. The only way in is Builder ID sign-in > AccountFullAccessRole > the new role I'm creating.
 9. Created trust policy json with the principal AccountFullAccessRole role.
- {
+```json
+{
   "Version": "2012-10-17",
   "Statement": [
     {
@@ -19,13 +20,25 @@
     }
   ]
 }
+```
 10.  Create an IAM role using the trust policy json.
 aws iam create-role --role-name ec2-readonly-role --assume-role-policy-document file://trust-policy.json --description "Read-only EC2 access for Project 01"
 
 11. In creating the permission policy json for the ec2-readonly-role, I used this:
-{ "Version": "2012-10-17", "Statement": [ { "Effect": "Allow", "Action": "ec2:DescribeInstances", "Resource": "*" } ] }
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "ec2:DescribeInstances",
+      "Resource": "*"
+    }
+  ]
+}
+```
 
-The reason it is using "Resource": "*" is because actions that list or describe only accepts "*" and actions that do one specific thing (stop, start, delete, put) usually support a specific ARN in Resource.
+The reason it is using `"Resource": "*"` is because actions that list or describe only accepts `"*"` and actions that do one specific thing (stop, start, delete, put) usually support a specific ARN in Resource.
 
 12. Create a managed policy using this command:
 aws iam create-policy --policy-name ec2-readonly-policy --policy-document file://permissions-policy.json

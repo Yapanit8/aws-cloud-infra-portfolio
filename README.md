@@ -12,7 +12,7 @@ This repo is where I build, break, fix, and document AWS projects that go from b
 
 | # | Project | Key AWS Services | Status | Docs |
 |---|---|---|---|---|
-| 01 | Secure Account Baseline | IAM, MFA, CloudTrail, AWS Budgets | In progress | [Folder](projects/01-secure-account-baseline/) |
+| 01 | Secure Account Baseline | IAM, MFA, CloudTrail, AWS Budgets | Complete | [Folder](projects/01-secure-account-baseline/) |
 | 02 | Static Website Hosting | S3, CloudFront | Planned | - |
 | 03 | VPC Networking Fundamentals | VPC, Subnets, Route Tables, Security Groups, NACLs | Planned | - |
 | 04 | Infrastructure as Code | CloudFormation | Planned | - |
