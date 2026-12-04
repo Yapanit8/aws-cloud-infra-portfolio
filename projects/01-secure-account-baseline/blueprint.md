@@ -4,19 +4,18 @@
  
 | Field | Value |
 |---|---|
-| Project number and name (Required) | Project 01 - Secure Account Baseline |
-| Status (Required) | Complete |
-| Blueprint version (Required) | v1.0 |
-| Start date / Target completion (Required) | 2026-11-24 / 2026-11-30 (actual 2026-12-03) |
-| AWS Region (Required) | ap-southeast-2 (assigned by AWS) |
-| Builds on (Optional) | None |
-| Related CCP exam domains (Optional) | Security and Compliance; Billing, Pricing, and Support |
-| GitHub folder (Optional) | projects/01-secure-account-baseline/ |
+| Project number and name | Project 01 - Secure Account Baseline |
+| Status | Complete |
+| Blueprint version | v1.0 |
+| Start date / Target completion | 2026-11-24 / 2026-11-30 (actual 2026-12-03) |
+| AWS Region | ap-southeast-2 (assigned by AWS) |
+| Builds on | None |
+| Related CCP exam domains | Security and Compliance; Billing, Pricing, and Support |
+| GitHub folder | projects/01-secure-account-baseline/ |
  
 ---
  
 ## 1. Project Overview
-`Required` · `Before review`
 
 **Summary:** This project sets up a newly created AWS account properly before any workloads are built in it. It protects the account from unauthorized access, keeps a record of who did what, and puts cost controls in place from day one so there are no surprise bills.
 
@@ -32,7 +31,6 @@
 ---
  
 ## 2. Problem Statement
-`Required` · `Before review`
 
 A newly created AWS account is owned by a single sign-in identity that has full administrator access to everything in it. On the classic setup this is the root user; on my account it is my AWS Builder ID. If that one login is only protected by a password, it is the weakest point of the whole account. By default, code and tools running inside the account can also reach every resource in it, so nothing limits what a script or app is allowed to do. Costs are visible in a dashboard with a month-end forecast, but nothing alerts me at limits I choose unless I set it up.
 
@@ -43,12 +41,11 @@ This affects almost all AWS users, whether a big company, a small team, or a dev
 ---
  
 ## 3. Project Objectives
-`Required` · `Before review`
 
 **System objectives**
 1. The owner identity (Builder ID) has MFA enabled.
 2. A limited IAM identity (role or user) used for CLI or scripts can perform only its specific task, and any other action is denied.
-3. An email alert is sent when monthly credit usage nears or exceeds my budget.
+3. An email alert is sent when monthly cost before credits nears or goes over my budget.
 4. Account activity (who did what, and when) is recorded and can be reviewed.
 
 **Learning objectives**
@@ -60,7 +57,6 @@ This affects almost all AWS users, whether a big company, a small team, or a dev
 ---
  
 ## 4. Functional Requirements
-`Required` · `Before review`
 
 | ID | Requirement | Priority |
 |---|---|---|
@@ -111,7 +107,7 @@ This affects almost all AWS users, whether a big company, a small team, or a dev
 | AWS Builder ID MFA | Protects the owner sign-in | Only owner identity on this account / root MFA on classic accounts | Free |
 | IAM role + customer managed policy | Limited identity allowed only to list EC2 instances | Role gives temporary credentials / IAM user with access keys (long-term keys, riskier) | Free |
 | AWS CloudShell | Where the role is assumed and the CLI tests are run | Already signed in, no local keys needed / local AWS CLI with access keys | Free |
-| AWS Budgets | Emails the owner when credit usage nears $5 | Built-in alerting on actual and forecasted cost / checking the Billing page manually | Free for budgets without actions |
+| AWS Budgets | Emails the owner when cost before credits nears $5 | Built-in alerting on actual and forecasted cost / checking the Billing page manually | Free for budgets without actions |
 | AWS CloudTrail Event history | Records who did what, and when | On by default, no setup / a trail to S3 (longer retention, small cost) | Free |
 
 ---
@@ -206,11 +202,11 @@ Not needed before the build (no network in this project; Section 8 covers the fl
 
 | # | Milestone | Deliverable / evidence | Done when | Status |
 |---|---|---|---|---|
-| M1 | MFA on Builder ID | Screenshot of MFA device registered | Sign-in asks for MFA | Done |
-| M2 | Limited IAM role and policy | Policy JSON (redacted) | Role can be assumed from CloudShell | Done |
-| M3 | Allow and deny tests | CLI output | T-2 and T-3 pass | Done |
-| M4 | Budget with email alert | Screenshot of budget details | Budget shows thresholds, email, credits excluded | Done |
-| M5 | Activity review | Screenshot of Event history | Events from M2 and M3 are visible | Done |
+| M1 | MFA on Builder ID | [t1-registered-devices.png](screenshots/t1-registered-devices.png), [t1-mfa-prompt.png](screenshots/t1-mfa-prompt.png) | Sign-in asks for a passkey | Done |
+| M2 | Limited IAM role and policy | [t2-get-caller-identity-ec2-readonly-role.png](screenshots/t2-get-caller-identity-ec2-readonly-role.png) | Role can be assumed from the local AWS CLI | Done |
+| M3 | Allow and deny tests | [t2-describe-instances-allowed.png](screenshots/t2-describe-instances-allowed.png), [t3-create-bucket-denied.png](screenshots/t3-create-bucket-denied.png) | T-2 and T-3 pass | Done |
+| M4 | Budget with email alert | [t4-budget-details.png](screenshots/t4-budget-details.png), [t4-budget-alerts.png](screenshots/t4-budget-alerts.png) | Budget shows thresholds, email, credits excluded | Done |
+| M5 | Activity review | [t5-iam-events-us-east-1.png](screenshots/t5-iam-events-us-east-1.png), [t5-assumerole-sydney.png](screenshots/t5-assumerole-sydney.png), [t5-createbucket-accessdenied.png](screenshots/t5-createbucket-accessdenied.png) | Events from M2 and M3 are visible (IAM events in us-east-1) | Done |
 
 ---
 
@@ -231,7 +227,6 @@ Not needed before the build (no network in this project; Section 8 covers the fl
 - [x] Credit usage stays under $1
 - [x] Cleanup done and verified
 - [x] Design Change Log is up to date
-- [ ] I can explain every decision without notes
 
 ---
 
@@ -239,9 +234,9 @@ Not needed before the build (no network in this project; Section 8 covers the fl
 
 | Risk | Type | Likelihood | Impact | Mitigation or accepted? | Detection |
 |---|---|---|---|---|---|
-| Losing the MFA device locks me out of the account | Operational | L | H | Save backup/recovery options when setting up MFA | Can't sign in |
+| Losing the MFA device locks me out of the account | Operational | L | H | Two passkeys stored in different places (Windows Hello and Google Password Manager) plus a recovery email | Can't sign in |
 | Policy too broad (for example `ec2:*`) | Security | M | M | Review the policy JSON before attaching; T-3 negative test | T-3 succeeds when it shouldn't |
-| Budget alert never fires | Cost | M | L | Credits excluded; verify settings in T-4 | No email when credits are used |
+| Budget alert never fires | Cost | M | L | Credits excluded; verify settings in T-4 | Cost before credits goes over $4 but no email arrives |
 | Account ID or email leaks in screenshots | Security | M | M | Redact before committing | Review every screenshot before push |
 
 ---
@@ -261,7 +256,8 @@ Skipped for Project 01 (lite approach).
 | 2026-12-01 | 13 (T-3) | `aws s3api create-bucket` | `aws s3 mb` | Simpler command; both call CreateBucket, so the test is the same | None | No |
 | 2026-12-03 | 9.1, 13 (T-1) | Authenticator app + passkey backup; T-1 expects an MFA code | Two passkeys (Windows Hello + Google Password Manager) + recovery email, no app | An account is only as strong as its weakest registered method. An app code can be phished; passkeys can't | T-1 asks for a passkey, not a code | No |
 | 2026-12-03 | 13 (T-1) | Prove MFA with CloudTrail `mfaAuthenticated: "true"` | Builder ID screenshots (Windows Hello prompt, registered devices) | Builder ID MFA happens outside the account, so CloudTrail doesn't record it | CloudTrail can't prove FR-1 | No |
-| 2026-12-03 | 4 (FR-4) | "credit usage" | "cost before credits" | "Credit usage" was unclear. The budget tracks cost before credits, with the credit line excluded | Wording only | No |
+| 2026-12-03 | 3, 4 (FR-4), 7 | "credit usage" | "cost before credits" | "Credit usage" was unclear. The budget tracks cost before credits, with the credit line excluded | Wording only | No |
+| 2026-12-03 | 5 (NFR-2), 13 (T-6) | Check the IAM console for access keys | `aws iam list-users` in the CLI | Long-term keys only exist on IAM users and the root user. No IAM users and no root user means no long-term keys | None | No |
 
 ## Appendix B: Architecture Review Record
 

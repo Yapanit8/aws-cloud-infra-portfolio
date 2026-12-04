@@ -40,17 +40,17 @@ The flow summarization for creating the role and attaching policy is this:
  - create-policy  → turns the JSON into a customer managed policy in AWS
  - attach-role-policy  → connects that policy to the role
 
-14.  Assumed the ec2-readonly-role using the AccountFullAccess role
+14. Assumed ec2-readonly-role with `aws sts assume-role`, which returned temporary credentials for the role session.
 aws sts assume-role ^
 --role-arn "arn:aws:iam::<ACCOUNT_ID>:role/ec2-readonly-role" ^
 --role-session-name "project01-assume-role"
 
-15. Setup my local AWS cli to use the assumed role info by setting up the AccessKeyId, SecretAccessKey and SessionToken.
+15. Set those credentials as environment variables so the CLI would make requests as ec2-readonly-role.
 set AWS_ACCESS_KEY_ID=REDACTED
 set AWS_SECRET_ACCESS_KEY=REDACTED
 set AWS_SESSION_TOKEN=REDACTED
 
- These only overrides the current session of the current command prompt and after closing it, it will go back to the actual logged in AWS account.
+ These only override the current session of the current command prompt and after closing it, it will go back to the actual logged in AWS account.
 
 16. Test out the role if it is working properly by checking if it can list ec2 instances and deny other actions such as creating s3 bucket.
 - The get-caller-identity showed assumed-role/ec2-readonly-role/project01-assume-role (See screenshot [t2-get-caller-identity-ec2-readonly-role.png](screenshots/t2-get-caller-identity-ec2-readonly-role.png))
@@ -118,7 +118,7 @@ set AWS_SESSION_TOKEN=REDACTED
 | 12 | Chose a customer managed policy because "I created it" | Inline policies are also created by me. The real reasons for managed: it's standalone, reusable across identities, and versioned (up to 5 versions with rollback). Inline policies are strictly tied to one identity. |
 | 12 | First named the policy `managed-policy` | Names should say what the policy allows (`ec2-readonly-policy`). IAM policy names can't be changed after creation; you have to delete and recreate. |
 | 14 | Cleared the terminal with `cls` before copying the temporary credentials | AWS shows the secret key only once and doesn't store it for retrieval. I had to assume the role again. Set the environment variables right after getting the credentials. |
-| 18 | Thought the role's own session setting decided the expiration | AWS caps the session expiration to 1 hour for role chaining, even if the assumed role allows more than 1 hour. |
+| 14 | Thought the role's own session setting decided the expiration | AWS caps the session expiration to 1 hour for role chaining, even if the assumed role allows more than 1 hour. |
 | 18 | Looked for IAM events in the wrong Region | At first, I thought an API call belonged to the Region my CLI was set to (Sydney), so every event would be recorded there. Actually, CloudTrail records each event in the Region of the endpoint the call is sent to. The CLI Region setting only picks the endpoint. IAM only has a global endpoint, so its events were in us-east-1 (N. Virginia) even though my CLI was set to Sydney. STS has both a global endpoint and regional endpoints, so AssumeRole can show up in different Regions. My console sign-ins went through the global endpoint (us-east-1), while my CLI call went through the Sydney endpoint, so that AssumeRole was in ap-southeast-2. |
 | 21 | Scanned the passkey QR code with my phone's built-in scanner | The Poco scanner showed the `FIDO:/` link as plain text. The scanner has to pass the link to Android's passkey system. Google Lens worked. |
 | 21 | Assumed "Built-in authenticator" would save the passkey to my laptop | In Chrome, it saved to Google Password Manager, so both passkeys depended on my Google account. Check where a passkey is actually stored. Registering in Edge with "This Windows device" saved it to Windows Hello. |
