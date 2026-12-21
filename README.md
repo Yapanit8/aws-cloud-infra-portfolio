@@ -4,7 +4,7 @@ Hands-on AWS projects where I apply and build on what I learned in [AWS re/Start
 
 ## About
 
-I'm Karl, a full-stack web developer working toward a cloud infrastructure role, such as Cloud Engineer. I'm also preparing for the AWS Certified Cloud Practitioner exam on December 11, 2026.
+I'm Karl, a full-stack web developer working toward a cloud infrastructure role, such as Cloud Engineer. I've also passed my AWS Certified Cloud Practitioner last December 11, 2026.
 
 The projects go from beginner to intermediate, and each one builds on the one before it.
 
@@ -40,7 +40,7 @@ Where the build ended up different from the plan, the blueprint's Design Change 
 ## Certifications
 
 - AWS re/Start Graduate, Batch 30 ([Credly badge](https://www.credly.com/badges/4d44a6aa-4365-4302-a7b0-260e2fd8efc4))
-- AWS Certified Cloud Practitioner (exam scheduled December 2026)
+- AWS Certified Cloud Practitioner ([Credly badge](https://www.credly.com/badges/c6dcc987-9959-415d-bc39-d7cb176299fa))
 
 ## Contact
 
